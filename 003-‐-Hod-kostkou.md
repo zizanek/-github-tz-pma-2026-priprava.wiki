@@ -434,7 +434,7 @@ fun DiceApp() {
     val scope = rememberCoroutineScope()
 
     val backgroundColor = Color(0xFFF5F3FF)
-    val purpleColor = Color(0xFF352060)
+    val primaryColor = Color(0xFF352060)
 
     Column(
         modifier = Modifier
@@ -449,20 +449,20 @@ fun DiceApp() {
             text = "Hoď kostkou",
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = purpleColor
+            color = primaryColor
         )
 
         Text(
             text = diceSymbols[diceValue - 1],
             fontSize = 120.sp,
-            color = purpleColor,
+            color = primaryColor,
             modifier = Modifier.padding(vertical = 24.dp)
         )
 
         Button(
             enabled = !isRolling,
             colors = ButtonDefaults.buttonColors(
-                containerColor = purpleColor,
+                containerColor = primaryColor,
                 contentColor = Color.White
             ),
             onClick = {
@@ -593,7 +593,7 @@ Barva je zapsaná ve formátu `AARRGGBB`:
 Text(
     text = diceSymbols[diceValue - 1],
     fontSize = 120.sp,
-    color = purpleColor
+    color = primaryColor
 )
 ```
 
