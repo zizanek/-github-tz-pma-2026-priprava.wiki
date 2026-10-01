@@ -17,6 +17,8 @@ Po stisknutí tlačítka se symbol kostky desetkrát změní s prodlevou 250 mil
 
 Během animace bude tlačítko zakázané, aby uživatel nemohl spustit několik hodů současně.
 
+Názvy proměnných, funkcí a ID píšeme anglicky. Texty pro uživatele a komentáře ponecháváme česky.
+
 ## Společné základy
 
 ### Symboly kostky
@@ -37,26 +39,26 @@ Nejde o obrázky. Znaky lze přímo zkopírovat do kódu. Jejich vzhled závisí
 ### Seznam v Kotlinu
 
 ```kotlin
-val symboly = listOf("⚀", "⚁", "⚂", "⚃", "⚄", "⚅")
+val diceSymbols = listOf("⚀", "⚁", "⚂", "⚃", "⚄", "⚅")
 ```
 
 - `val` deklaruje proměnnou, které už nemůžeme přiřadit jinou hodnotu.
-- `symboly` je název proměnné.
+- `diceSymbols` je název proměnné.
 - `listOf(...)` vytvoří seznam s rozhraním pro čtení.
 - Jednotlivé položky jsou textové řetězce typu `String`.
 
 Položky seznamu se indexují od nuly:
 
 ```kotlin
-symboly[0] // ⚀
-symboly[1] // ⚁
-symboly[5] // ⚅
+diceSymbols[0] // ⚀
+diceSymbols[1] // ⚁
+diceSymbols[5] // ⚅
 ```
 
 ### Náhodné číslo
 
 ```kotlin
-val cislo = (1..6).random()
+val diceValue = (1..6).random()
 ```
 
 Výraz `1..6` představuje rozsah od 1 do 6 včetně obou krajních hodnot. Funkce `random()` z něj vybere náhodnou hodnotu.
@@ -64,7 +66,7 @@ Výraz `1..6` představuje rozsah od 1 do 6 včetně obou krajních hodnot. Funk
 Odpovídající symbol získáme takto:
 
 ```kotlin
-symboly[cislo - 1]
+diceSymbols[diceValue - 1]
 ```
 
 Odečítáme jedničku, protože čísla na kostce začínají jedničkou, ale indexy seznamu nulou.
@@ -90,7 +92,7 @@ Nahraďte obsah souboru tímto XML:
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+    android:id="@+id/llMain"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -99,6 +101,7 @@ Nahraďte obsah souboru tímto XML:
     android:background="#F5F3FF">
 
     <TextView
+        android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Hoď kostkou"
@@ -107,7 +110,7 @@ Nahraďte obsah souboru tímto XML:
         android:textColor="#352060" />
 
     <TextView
-        android:id="@+id/kostka"
+        android:id="@+id/tvDice"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
@@ -117,7 +120,7 @@ Nahraďte obsah souboru tímto XML:
         android:textColor="#352060" />
 
     <Button
-        android:id="@+id/hodit"
+        android:id="@+id/btnRoll"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Hodit"
@@ -169,18 +172,19 @@ Hodnota `wrap_content` u textů a tlačítka znamená, že se jejich velikost p�
 #### ID prvků
 
 ```xml
-android:id="@+id/kostka"
+android:id="@+id/tvDice"
 ```
 
 Vytvoří identifikátor, pomocí kterého prvek najdeme v Kotlinu.
 
-Používáme tři ID:
+Používáme čtyři ID. Prefix označuje typ prvku: `ll` = LinearLayout, `tv` = TextView a `btn` = Button. Za prefixem následuje anglický název v camelCase:
 
 | ID | Význam |
 |---|---|
-| `main` | Kořenové rozložení |
-| `kostka` | Text se symbolem kostky |
-| `hodit` | Tlačítko |
+| `llMain` | Kořenové rozložení |
+| `tvTitle` | Nadpis aplikace |
+| `tvDice` | Text se symbolem kostky |
+| `btnRoll` | Tlačítko |
 
 ### Logika: MainActivity.kt
 
@@ -207,13 +211,13 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         ViewCompat.setOnApplyWindowInsetsListener(
-            findViewById(R.id.main)
-        ) { v, insets ->
+            findViewById(R.id.llMain)
+        ) { view, insets ->
             val systemBars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars()
             )
 
-            v.setPadding(
+            view.setPadding(
                 systemBars.left,
                 systemBars.top,
                 systemBars.right,
@@ -223,27 +227,27 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        val symboly = listOf("⚀", "⚁", "⚂", "⚃", "⚄", "⚅")
+        val diceSymbols = listOf("⚀", "⚁", "⚂", "⚃", "⚄", "⚅")
 
-        val kostka = findViewById<TextView>(R.id.kostka)
-        val tlacitko = findViewById<Button>(R.id.hodit)
+        val tvDice = findViewById<TextView>(R.id.tvDice)
+        val btnRoll = findViewById<Button>(R.id.btnRoll)
 
-        tlacitko.setOnClickListener {
+        btnRoll.setOnClickListener {
             lifecycleScope.launch {
                 // Během animace zabráníme dalšímu kliknutí.
-                tlacitko.isEnabled = false
+                btnRoll.isEnabled = false
 
                 // Desetkrát změníme symbol kostky.
                 repeat(10) {
-                    kostka.text = symboly.random()
+                    tvDice.text = diceSymbols.random()
                     delay(250)
                 }
 
                 // Výsledný hod.
-                val cislo = (1..6).random()
-                kostka.text = symboly[cislo - 1]
+                val diceValue = (1..6).random()
+                tvDice.text = diceSymbols[diceValue - 1]
 
-                tlacitko.isEnabled = true
+                btnRoll.isEnabled = true
             }
         }
     }
@@ -291,20 +295,24 @@ Následující posluchač nastaví odsazení podle velikosti systémových lišt
 #### Vyhledání prvků
 
 ```kotlin
-val kostka = findViewById<TextView>(R.id.kostka)
-val tlacitko = findViewById<Button>(R.id.hodit)
+val tvDice = findViewById<TextView>(R.id.tvDice)
+val btnRoll = findViewById<Button>(R.id.btnRoll)
 ```
 
 Podle ID získáme odkazy na konkrétní prvky rozhraní.
 
 `<TextView>` a `<Button>` určují očekávaný typ prvku.
 
-Pro úvod používáme názorné `findViewById`. V dalších příkladech lze přejít na View Binding.
+Pro první aplikaci používáme názorné `findViewById`. Tento přístup je stále použitelný.
+
+**V dalších aplikacích budeme používat View Binding.** Ten z XML automaticky vygeneruje třídu s typovanými odkazy na prvky, takže je nebudeme muset ručně vyhledávat. Například místo `findViewById<TextView>(R.id.tvDice)` budeme přistupovat k prvku pomocí `binding.tvDice`. Samotné XML a jeho ID mohou zůstat stejné.
+
+View Binding se týká varianty s XML. V Jetpack Compose jej pro toto rozhraní nepotřebujeme.
 
 #### Reakce na kliknutí
 
 ```kotlin
-tlacitko.setOnClickListener {
+btnRoll.setOnClickListener {
     // Kód provedený po kliknutí.
 }
 ```
@@ -327,14 +335,14 @@ Korutina umožní během animace čekat pomocí `delay()`, aniž by zablokovala 
 
 ```kotlin
 repeat(10) {
-    kostka.text = symboly.random()
+    tvDice.text = diceSymbols.random()
     delay(250)
 }
 ```
 
 - `repeat(10)` provede blok desetkrát.
-- `symboly.random()` vybere náhodný symbol ze seznamu.
-- `kostka.text = ...` přímo změní text zobrazeného prvku.
+- `diceSymbols.random()` vybere náhodný symbol ze seznamu.
+- `tvDice.text = ...` přímo změní text zobrazeného prvku.
 - `delay(250)` pozastaví korutinu na přibližně 250 ms.
 
 Celkem animace trvá přibližně 2,5 sekundy. Stejný symbol může náhodně padnout několikrát za sebou.
@@ -342,13 +350,13 @@ Celkem animace trvá přibližně 2,5 sekundy. Stejný symbol může náhodně p
 #### Zakázání tlačítka
 
 ```kotlin
-tlacitko.isEnabled = false
+btnRoll.isEnabled = false
 ```
 
 Během animace tlačítko nereaguje na kliknutí. Po dokončení ho znovu povolíme:
 
 ```kotlin
-tlacitko.isEnabled = true
+btnRoll.isEnabled = true
 ```
 
 ---
@@ -370,7 +378,7 @@ V této variantě nepotřebujeme `activity_main.xml`. Rozhraní vytvoříme př�
 Řádek `package` opět upravte podle svého projektu.
 
 ```kotlin
-package com.example.myapp001
+package com.example.myapp001jc
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -408,30 +416,30 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                KostkaApp()
+                DiceApp()
             }
         }
     }
 }
 
 @Composable
-fun KostkaApp() {
-    val symboly = listOf("⚀", "⚁", "⚂", "⚃", "⚄", "⚅")
+fun DiceApp() {
+    val diceSymbols = listOf("⚀", "⚁", "⚂", "⚃", "⚄", "⚅")
 
     // Stav obrazovky.
-    var cislo by remember { mutableStateOf(1) }
-    var animuje by remember { mutableStateOf(false) }
+    var diceValue by remember { mutableStateOf(1) }
+    var isRolling by remember { mutableStateOf(false) }
 
     // Umožní spustit animaci s prodlevami.
     val scope = rememberCoroutineScope()
 
-    val pozadi = Color(0xFFF5F3FF)
-    val fialova = Color(0xFF352060)
+    val backgroundColor = Color(0xFFF5F3FF)
+    val purpleColor = Color(0xFF352060)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(pozadi)
+            .background(backgroundColor)
             .safeDrawingPadding()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -441,35 +449,35 @@ fun KostkaApp() {
             text = "Hoď kostkou",
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = fialova
+            color = purpleColor
         )
 
         Text(
-            text = symboly[cislo - 1],
+            text = diceSymbols[diceValue - 1],
             fontSize = 120.sp,
-            color = fialova,
+            color = purpleColor,
             modifier = Modifier.padding(vertical = 24.dp)
         )
 
         Button(
-            enabled = !animuje,
+            enabled = !isRolling,
             colors = ButtonDefaults.buttonColors(
-                containerColor = fialova,
+                containerColor = purpleColor,
                 contentColor = Color.White
             ),
             onClick = {
-                animuje = true
+                isRolling = true
 
                 scope.launch {
                     // Desetkrát změníme symbol kostky.
                     repeat(10) {
-                        cislo = (1..6).random()
+                        diceValue = (1..6).random()
                         delay(250)
                     }
 
                     // Výsledný hod.
-                    cislo = (1..6).random()
-                    animuje = false
+                    diceValue = (1..6).random()
+                    isRolling = false
                 }
             }
         ) {
@@ -489,7 +497,7 @@ fun KostkaApp() {
 ```kotlin
 setContent {
     MaterialTheme {
-        KostkaApp()
+        DiceApp()
     }
 }
 ```
@@ -502,7 +510,7 @@ Místo načtení XML popíšeme obsah obrazovky pomocí Compose funkcí.
 
 ```kotlin
 @Composable
-fun KostkaApp()
+fun DiceApp()
 ```
 
 Anotace `@Composable` označuje funkci, která se účastní sestavování rozhraní v Compose.
@@ -512,16 +520,16 @@ V našem případě popisuje celou obrazovku aplikace.
 #### Stav obrazovky
 
 ```kotlin
-var cislo by remember { mutableStateOf(1) }
-var animuje by remember { mutableStateOf(false) }
+var diceValue by remember { mutableStateOf(1) }
+var isRolling by remember { mutableStateOf(false) }
 ```
 
 Uchováváme dvě hodnoty:
 
 | Proměnná | Význam | Počáteční hodnota |
 |---|---|---|
-| `cislo` | Aktuální hodnota kostky | `1` |
-| `animuje` | Zda právě probíhá animace | `false` |
+| `diceValue` | Aktuální hodnota kostky | `1` |
+| `isRolling` | Zda právě probíhá animace | `false` |
 
 - `var` umožňuje hodnotu měnit.
 - `mutableStateOf(...)` vytvoří stav, jehož změny může Compose sledovat.
@@ -550,7 +558,7 @@ Parametry zde vystředí obsah vodorovně i svisle.
 ```kotlin
 Modifier
     .fillMaxSize()
-    .background(pozadi)
+    .background(backgroundColor)
     .safeDrawingPadding()
     .padding(24.dp)
 ```
@@ -583,26 +591,26 @@ Barva je zapsaná ve formátu `AARRGGBB`:
 
 ```kotlin
 Text(
-    text = symboly[cislo - 1],
+    text = diceSymbols[diceValue - 1],
     fontSize = 120.sp,
-    color = fialova
+    color = purpleColor
 )
 ```
 
-Text závisí na aktuální hodnotě `cislo`.
+Text závisí na aktuální hodnotě `diceValue`.
 
-Při změně `cislo` nemusíme vyhledat textový prvek ani mu ručně přiřadit nový text. Compose aktualizuje zobrazení podle stavu.
+Při změně `diceValue` nemusíme vyhledat textový prvek ani mu ručně přiřadit nový text. Compose aktualizuje zobrazení podle stavu.
 
 #### Povolení tlačítka
 
 ```kotlin
-enabled = !animuje
+enabled = !isRolling
 ```
 
 Znak `!` znamená logickou negaci:
 
-- když `animuje` je `true`, tlačítko je zakázané,
-- když `animuje` je `false`, tlačítko je povolené.
+- když `isRolling` je `true`, tlačítko je zakázané,
+- když `isRolling` je `false`, tlačítko je povolené.
 
 #### Korutina a animace
 
@@ -614,23 +622,23 @@ Vytvoří scope navázaný na životnost tohoto místa v Compose rozhraní. Mů�
 
 ```kotlin
 onClick = {
-    animuje = true
+    isRolling = true
 
     scope.launch {
         repeat(10) {
-            cislo = (1..6).random()
+            diceValue = (1..6).random()
             delay(250)
         }
 
-        cislo = (1..6).random()
-        animuje = false
+        diceValue = (1..6).random()
+        isRolling = false
     }
 }
 ```
 
 Průběh je stejný jako v XML variantě:
 
-1. Zakážeme tlačítko změnou stavu `animuje`.
+1. Zakážeme tlačítko změnou stavu `isRolling`.
 2. Desetkrát změníme číslo kostky.
 3. Mezi změnami počkáme 250 ms.
 4. Vybereme výsledný hod.
@@ -647,7 +655,7 @@ Průběh je stejný jako v XML variantě:
 | Svislé rozložení | `LinearLayout` | `Column` |
 | Text | `TextView` | `Text` |
 | Vyhledání prvku | `findViewById(...)` | V ukázce není potřeba |
-| Změna kostky | Přiřadíme `kostka.text` | Změníme stav `cislo` |
+| Změna kostky | Přiřadíme `tvDice.text` | Změníme stav `diceValue` |
 | Zakázání tlačítka | Změníme `isEnabled` | `enabled` závisí na stavu |
 | Korutina pro animaci | `lifecycleScope` | `rememberCoroutineScope()` |
 
@@ -656,19 +664,19 @@ Průběh je stejný jako v XML variantě:
 V XML variantě přímo přikazujeme konkrétnímu prvku, co má zobrazit:
 
 ```kotlin
-kostka.text = symboly[cislo - 1]
+tvDice.text = diceSymbols[diceValue - 1]
 ```
 
 V Compose popíšeme, co se má zobrazovat podle stavu:
 
 ```kotlin
-Text(text = symboly[cislo - 1])
+Text(text = diceSymbols[diceValue - 1])
 ```
 
 Potom měníme stav:
 
 ```kotlin
-cislo = (1..6).random()
+diceValue = (1..6).random()
 ```
 
 První ukázka předvádí **imperativní aktualizaci rozhraní**, druhá **deklarativní popis rozhraní**.
@@ -677,8 +685,8 @@ První ukázka předvádí **imperativní aktualizaci rozhraní**, druhá **dekl
 
 V obou aplikacích zkontrolujte:
 
-- Po spuštění se zobrazuje kostka s jedním bodem.
-- Po kliknutí se symboly střídají přibližně 2,5 sekundy.
+- Po spuštění se zobrazuje tvDice s jedním bodem.
+- Po kliknutí se diceSymbols střídají přibližně 2,5 sekundy.
 - Během animace nelze znovu stisknout tlačítko.
 - Po dokončení zůstane zobrazený výsledný hod.
 - Tlačítko lze znovu použít.
