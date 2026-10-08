@@ -84,6 +84,20 @@ Po úpravě souboru se provede synchronizace kliknutím na **Sync Now** vpravo n
         }
     }
 
+### Co znamená odložená inicializace (`lateinit var`)
+
+V jazyce Kotlin každá běžná proměnná na úrovni třídy musí mít okamžitě přiřazenou výchozí hodnotu, nebo musí být označena jako povoleně prázdná (`null`), např. `var binding: ActivityMainBinding? = null`.
+
+U aktivit v Androidu však nastává specifický problém:
+* Instance třídy `MainActivity` je vytvářena samotným systémem ještě předtím, než je připraveno okno aplikace a nafouknuto grafické rozhraní.
+* Pomocný objekt `layoutInflater`, který je nutný pro vytvoření `ActivityMainBinding`, je k dispozici až uvnitř metody životního cyklu `onCreate()`.
+* Proměnnou `binding` je nutné deklarovat na úrovni třídy (jako členskou proměnnou), aby byla přístupná nejen v `onCreate()`, ale i v jakékoli další metodě či obsluze událostí.
+
+Klíčové slovo **`lateinit`** (zkratka pro *late initialization* – pozdní/odložená inicializace) říká překladači Kotlinu:
+1. *„Tato proměnná v okamžiku vzniku třídy ještě nemá hodnotu, ale slibuji, že jí platnou hodnotu přiřadím dříve, než ji kdekoli poprvé použiji.“*
+2. Umožňuje vyhnout se neustálému ověřování na hodnotu null (`binding?.` nebo `binding!!`) v celém dalším kódu.
+3. Pokud by byla hodnota z proměnné čtena před jejím přiřazením v `onCreate()`, aplikace selže na jasně definovanou výjimku `UninitializedPropertyAccessException`.
+
 ---
 
 ## 4. Porovnání obou přístupů
