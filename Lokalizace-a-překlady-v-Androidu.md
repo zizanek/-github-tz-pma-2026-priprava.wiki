@@ -8,8 +8,8 @@ Android disponuje vestavěným mechanismem, který podle nastaveného jazyka v z
 
 ## 1. Princip fungování jazykových zdrojů
 
-Veškeré výchozí texty (nejčastěji v angličtině nebo češtině) jsou uloženy v základním adresáři:
-* `res/values/strings.xml` *(výchozí jazyk – použije se vždy, když není dostupný konkrétní překlad)*
+Veškeré výchozí texty jsou uloženy v základním adresáři:
+* `res/values/strings.xml` *(výchozí jazyk – použit vždy, když není dostupný konkrétní překlad)*
 
 Pro každý další podporovaný jazyk se vytvoří specifický adresář s tzv. **jazykovým kvalifikátorem**:
 * `res/values-en/strings.xml` *(anglický překlad)*
@@ -20,7 +20,27 @@ Klíče (`name`) jednotlivých řetězců musí zůstat ve všech souborech **zc
 
 ---
 
-## 2. Přidání překladu v Android Studiu: Translations Editor
+## 2. Výchozí jazyk (Fallback mechanismus) a volba jazyka
+
+Častým dotazem bývá, zda soubor `res/values/strings.xml` musí povinně obsahovat angličtinu, nebo v něm může být čeština.
+
+### Jak systém vyhodnocuje jazyky za běhu:
+1. Systém nejprve vyhledá složku s přesným kódem aktuálního jazyka zařízení (např. při němčině hledá `values-de/`).
+2. Pokud složku pro daný jazyk **nenalezne**, je použit soubor ze základní složky **`res/values/strings.xml`** (tzv. *fallback*).
+
+### Čeština jako výchozí jazyk:
+Technicky není překážkou, pokud je výchozí soubor vytvořen v češtině a překladová složka `values-en/` v angličtině:
+* Uživatel s českým zařízením uvidí češtinu (z `res/values/`).
+* Uživatel s anglickým zařízením uvidí angličtinu (z `res/values-en/`).
+* Uživatel s jiným jazykem (např. španělštinou či francouzštinou) uvidí **češtinu**, protože pro jeho jazyk překlad neexistuje a systém sáhne do výchozího souboru.
+
+### Školní výuka vs. mezinárodní praxe:
+* **Ve školní výuce a lokálních projektech:** Čeština jako výchozí jazyk v `res/values/strings.xml` je zcela běžná a didakticky přirozená.
+* **V profesionální mezinárodní praxi:** Jako průmyslový standard bývá do základní složky `res/values/` umisťována **angličtina**, zatímco čeština je vyčleněna do `res/values-cs/`. Tím je zaručeno, že uživatelům z nepodporovaných zemí bude zobrazen globálně srozumitelný jazyk.
+
+---
+
+## 3. Přidání překladu v Android Studiu: Translations Editor
 
 Android Studio obsahuje grafický nástroj **Translations Editor**, který tvorbu překladů výrazně usnadňuje a zabraňuje chybám v ručním vytváření složek.
 
@@ -36,7 +56,7 @@ Android Studio obsahuje grafický nástroj **Translations Editor**, který tvorb
 
 ---
 
-## 3. Ukázka zdrojových souborů
+## 4. Ukázka zdrojových souborů
 
 ### Výchozí soubor (`res/values/strings.xml`):
 
@@ -58,12 +78,12 @@ Android Studio obsahuje grafický nástroj **Translations Editor**, který tvorb
 
 ---
 
-## 4. Jak systém vybírá správný text za běhu
+## 5. Jak systém vybírá správný text za běhu
 
-V kódu layoutu ani v jazyce Kotlin se nemusí psát žádné podmínky typu `if (jazyk == "en")`. Systém Android provede výběr zcela automaticky:
+V kódu layoutu ani v jazyce Kotlin se nevytvářejí žádné podmínky pro zjišťování jazyka. Výběr je prováděn automaticky:
 
 * **V XML layoutu:**  
-  Při odkazu `@string/button_make_order_text` systém zjistí jazyk telefonu. Pokud má uživatel nastavenou angličtinu, načte hodnotu z `values-en/strings.xml`. Pokud má telefon nastavenou např. francouzštinu (pro kterou překlad neexistuje), automaticky sáhne do výchozího `values/strings.xml`.
+  Při odkazu `@string/button_make_order_text` systém ověří jazyk telefonu a automaticky načte odpovídající verzi.
 
 * **V kódu Kotlinu:**  
   Při volání metody `getString(R.string.nazev_retezce)` probíhá tentýž výběr:
@@ -72,9 +92,9 @@ V kódu layoutu ani v jazyce Kotlin se nemusí psát žádné podmínky typu `if
 
 ---
 
-## 5. Práce s dynamickými texty (Parametry v překladech)
+## 6. Práce s dynamickými texty (Parametry v překladech)
 
-Častým problémem při překladu jsou dynamicky doplňované hodnoty (např. název vybraného kola či cena). Různé jazyky mají odlišný slovosled, proto nelze řetězce jednoduše lepit pomocí `+`.
+Častým problémem při překladu jsou dynamicky doplňované hodnoty (např. název vybraného kola či cena). Různé jazyky mají odlišný slovosled, proto nelze řetězce spojovat prostou konkatenací pomocí operátoru `+`.
 
 V souboru `strings.xml` se pro proměnné hodnoty definují formátovací zástupné znaky:
 * `%s` – zástupný znak pro textový řetězec (String),
