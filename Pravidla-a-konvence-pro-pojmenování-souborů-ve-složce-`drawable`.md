@@ -1,6 +1,6 @@
 # Pravidla a konvence pro pojmenování souborů ve složce `drawable`
 
-Při vkládání grafických souborů (obrázků ve formátu PNG, WebP či vektorových souborů XML) do složky `res/drawable` je nutné dodržovat jak **striktní technická pravidla překladače Androidu**, tak **doporučené vývojářské konvence**.
+Při vkládání grafických souborů (obrázků ve formátu JPG, PNG, WebP či vektorových souborů XML) do složky `res/drawable` je nutné dodržovat jak **striktní technická pravidla překladače Androidu**, tak **doporučené vývojářské konvence**.
 
 ---
 
