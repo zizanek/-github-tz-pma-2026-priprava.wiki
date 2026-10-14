@@ -145,7 +145,7 @@ Android Studio právě automaticky vykonalo tři nezbytné kroky:
 2. Ve složce `res/layout` vytvořilo prázdný soubor **`activity_summary.xml`**.
 3. **Zapsalo novou aktivitu do `AndroidManifest.xml`.** Tento krok je kritický – pokud by systém o aktivitě v manifestu nevěděl, při kliknutí na tlačítko "Objednat" by aplikace okamžitě spadla.
 
-Nyní můžeme přejít do souboru `activity_summary.xml` a začít tvořit vzhled druhé obrazovky.
+
 
 ---
 
@@ -185,4 +185,4 @@ Tento kód se vloží zpět do metody `onCreate` (pod výše uvedené posluchač
     }
 ```
 
-*(Poznámka pro praxi: Nezapomeňte v projektu vytvořit novou Empty Activity s názvem `SummaryActivity`, jinak bude její název v kódu svítit červeně jako neexistující).*
+Nyní můžeme přejít do souboru `activity_summary.xml` a začít tvořit vzhled druhé obrazovky.
