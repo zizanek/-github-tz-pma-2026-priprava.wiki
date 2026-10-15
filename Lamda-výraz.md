@@ -1,73 +1,234 @@
-## 6. Co je to Lambda výraz (a k čemu jsou ta podtržítka?)
 
-Při programování logiky naší aplikace jsme u výběru kola narazili na tento zápis:
+## 6. Lambda výrazy v Kotlinu
+
+### 6.1 Co vlastně dělá tento řádek?
+
+V naší aplikaci máme tři kola, mezi kterými uživatel vybírá pomocí `RadioButtonů`.
+
+Potřebujeme zajistit, aby se při každé změně výběru automaticky přepočítala cena.
+
+K tomu slouží:
 
 ```kotlin
 binding.rgBikes.setOnCheckedChangeListener { _, _ -> updatePrice() }
 ```
 
-Tento kousek kódu využívá jednu z nejmocnějších a nejoblíbenějších vlastností jazyka Kotlin – **Lambda výrazy** (neboli zkráceně *lambdy*).
+Přečíst si ho můžeme jednoduše:
 
-### Co je to Lambda?
-Zjednodušeně řečeno, lambda je **krátká, bezejmenná funkce**, kterou můžete vzít a předat ji jako parametr jiné funkci. Místo toho, abychom složitě definovali celou novou třídu a metodu pro "posluchače kliknutí" (jak se to dělávalo ve starší Javě), Kotlin nám umožňuje napsat jen to nejdůležitější: *co se má stát, když akce nastane*.
+**„Když uživatel změní vybrané kolo, spusť funkci `updatePrice()`.“**
 
-Všechny lambda výrazy v Kotlinu jsou vždy obaleny do **složených závorek `{}`**.
+Rozložme si řádek na jednotlivé části:
 
-### Rozbor našeho kódu
+| Část kódu | Co znamená |
+|---|---|
+| `binding.rgBikes` | Naše skupina tlačítek pro výběr kola |
+| `setOnCheckedChangeListener` | Nastaví posluchače, který reaguje na změnu výběru |
+| `{ ... }` | Kód, který se má při změně vykonat |
+| `_, _` | Dva parametry, které dostáváme, ale nepotřebujeme |
+| `->` | Odděluje parametry od příkazů |
+| `updatePrice()` | Zavolá naši funkci pro výpočet ceny |
 
-Obecná struktura lambdy vypadá takto:
-`{ parametry -> tělo funkce }`
+### 6.2 Co je lambda výraz?
 
-Když u `RadioGroup` zavoláme `setOnCheckedChangeListener`, Android nám do naší lambdy automaticky pošle dva parametry (dvě informace):
-1. **Skupinu (`RadioGroup`)**, ve které došlo ke změně.
-2. **ID tlačítka (`Int`)**, které uživatel právě vybral.
+Lambda je **funkce bez názvu**, kterou můžeme napsat přímo tam, kde ji potřebujeme.
 
-Pokud bychom tyto informace chtěli použít, kód by vypadal takto:
+Běžnou funkci už známe:
 
 ```kotlin
-binding.rgBikes.setOnCheckedChangeListener { group, checkedId -> 
-    // Tady bychom mohli zjišťovat, jaké konkrétní ID bylo nakliknuto
-    updatePrice() 
+fun pozdrav() {
+    println("Ahoj!")
 }
 ```
 
-### Proč tam tedy máme podtržítka `_, _` ?
-V naší aplikaci jsme zvolili jiný přístup. Funkce `updatePrice()` je natolik chytrá, že si aktuálně vybrané kolo zjistí sama. My jí nepotřebujeme říkat, jaké ID uživatel zrovna vybral. Potřebujeme jen, aby se **spustila pokaždé, když se výběr změní**.
-
-Pokud v Kotlinu nějaký parametr dostanete, ale v kódu ho nepoužijete, kompilátor vás na to začne upozorňovat (bude ho podtrhávat nebo hlásit varování o nevyužité proměnné). 
-
-**Podtržítko `_` je elegantní způsob, jak Kotlinu říct:** 
-> *"Vím, že mi sem posíláš nějaký parametr, ale já ho k ničemu nepotřebuji a nebudu ho používat. Ignoruj ho."*
-
-Náš zápis `{ _, _ -> updatePrice() }` se tedy dá přeložit do lidské řeči takto:
-*Až se změní výběr v `rgBikes`, ignoruj informace o tom, co přesně se zakliklo, a prostě jen znovu spočítej cenu pomocí `updatePrice()`.*
-
-### Další příklad: Tlačítko a skryté slůvko `it`
-
-Další typický příklad lambdy, se kterým se v Androidu setkáte neustále, je obyčejná obsluha kliknutí na tlačítko. V naší aplikaci jsme použili toto:
+Lambda může vypadat takto:
 
 ```kotlin
-binding.btnBack.setOnClickListener {
-    finish()
+val pozdrav = {
+    println("Ahoj!")
 }
 ```
 
-Možná se ptáte: *"Kde jsou tady ty parametry a šipka `->`?"*
+Obě varianty mohou vykonat stejný příkaz. Rozdíl je v tom, že druhá varianta vytváří funkci bez vlastního názvu a ukládá ji do proměnné `pozdrav`.
 
-Když má lambda **pouze jeden jediný parametr** (v tomto případě to je komponenta `View`, na kterou se kliklo), Kotlin nám usnadňuje život a umožňuje nám zápis parametru a šipky úplně vynechat. Nemusíme zbytečně psát `{ view -> finish() }`.
+V Androidu lambdy často používáme k tomu, abychom určili, **co se má stát po kliknutí, změně výběru nebo jiné události**.
 
-Pokud bychom ten jeden parametr uvnitř lambdy náhodou potřebovali použít (například bychom chtěli tlačítku po kliknutí změnit barvu), Kotlin si ho pro nás automaticky pojmenuje speciálním klíčovým slovem **`it`** (anglicky "to").
-
-Tady je ukázka toho, jak `it` funguje v praxi, například při procházení seznamu:
+Například:
 
 ```kotlin
-val seznamJmen = listOf("Petr", "Jana", "Karel")
-
-// forEach nám postupně pošle každé jméno do lambdy.
-// Místo psaní { jmeno -> println(jmeno) } můžeme použít "it":
-seznamJmen.forEach { 
-    println("Ahoj, jmenuje se $it") 
+binding.btnOrder.setOnClickListener {
+    println("Uživatel klikl na objednat")
 }
 ```
 
-V naší aplikaci jsme u `btnBack` parametr `it` nepotřebovali (chtěli jsme prostě jen zavřít obrazovku pomocí `finish()`), takže tam není nikde napsaný, ale na pozadí tam pro nás byl tajně připravený.
+Tím Androidu říkáme, co má vykonat, až uživatel klikne na tlačítko.
+
+Důležité je, že příkazy uvnitř lambdy se v tomto případě **nespustí okamžitě**, ale až při kliknutí.
+
+### 6.3 Jak vypadá lambda výraz?
+
+Obecný zápis lambdy:
+
+```kotlin
+{ parametry -> příkazy }
+```
+
+- **Složené závorky `{ }`** – ohraničují lambda výraz.
+- **Parametry** – informace, které lambda může dostat.
+- **Šipka `->`** – odděluje parametry od příkazů.
+- **Příkazy** – kód, který se má vykonat.
+
+Například:
+
+```kotlin
+{ jmeno -> println("Ahoj, $jmeno!") }
+```
+
+Lambda dostane jméno a vypíše pozdrav.
+
+Pokud lambda žádné parametry nepotřebuje, může být zápis ještě jednodušší:
+
+```kotlin
+{ println("Ahoj!") }
+```
+
+### 6.4 K čemu jsou podtržítka?
+
+Vraťme se k našemu kódu:
+
+```kotlin
+binding.rgBikes.setOnCheckedChangeListener { _, _ -> updatePrice() }
+```
+
+Když uživatel změní výběr, Android nám automaticky předá dvě informace:
+
+1. `group` – skupinu `RadioGroup`, ve které došlo ke změně.
+2. `checkedId` – ID nově vybraného `RadioButtonu`.
+
+Mohli bychom tedy napsat:
+
+```kotlin
+binding.rgBikes.setOnCheckedChangeListener { group, checkedId ->
+    updatePrice()
+}
+```
+
+Jenže my ani jednu informaci nepotřebujeme!
+
+Naše funkce `updatePrice()` si totiž sama zjistí, které kolo je právě vybrané, pomocí:
+
+```kotlin
+binding.rgBikes.checkedRadioButtonId
+```
+
+Proto můžeme napsat:
+
+```kotlin
+binding.rgBikes.setOnCheckedChangeListener { _, _ ->
+    updatePrice()
+}
+```
+
+**Podtržítko `_` znamená: „Tento parametr nepotřebuji.“**
+
+Dvě podtržítka máme proto, že posluchač předává dva parametry.
+
+### 6.5 Proč u tlačítka podtržítka nejsou?
+
+V aplikaci máme také:
+
+```kotlin
+binding.cbFork.setOnClickListener {
+    updatePrice()
+}
+```
+
+Tady žádná podtržítka ani šipka nejsou.
+
+Důvod je jednoduchý: `setOnClickListener` předává pouze **jeden parametr** – prvek, na který uživatel klikl.
+
+Kotlin nám dovoluje u lambdy s jediným parametrem jeho zápis úplně vynechat.
+
+Pokud bychom ho potřebovali použít, můžeme ho pojmenovat například `view`:
+
+```kotlin
+binding.cbFork.setOnClickListener { view ->
+    updatePrice()
+}
+```
+
+Kotlin navíc nabízí automatický název `it`, který můžeme použít, když má lambda právě jeden parametr a tento parametr výslovně nepojmenujeme.
+
+Například:
+
+```kotlin
+binding.cbFork.setOnClickListener {
+    println(it.id)
+    updatePrice()
+}
+```
+
+Vypíšeme ID prvku, na který uživatel klikl, a následně přepočítáme cenu.
+
+Protože ale v naší aplikaci parametr nepotřebujeme, stačí kratší varianta:
+
+```kotlin
+binding.cbFork.setOnClickListener {
+    updatePrice()
+}
+```
+
+### 6.6 Kdy se kód uvnitř lambdy vykoná?
+
+Podívejme se na dva podobné zápisy.
+
+**Varianta A – přímé zavolání funkce:**
+
+```kotlin
+updatePrice()
+```
+
+Funkce se vykoná okamžitě, jakmile program na tento řádek narazí.
+
+**Varianta B – nastavení posluchače:**
+
+```kotlin
+binding.cbFork.setOnClickListener {
+    updatePrice()
+}
+```
+
+Tady funkci `updatePrice()` okamžitě nespouštíme.
+
+Místo toho Androidu říkáme:
+
+**„Zapamatuj si tento kód a vykonej ho, až uživatel klikne na CheckBox.“**
+
+To je jeden z hlavních důvodů, proč se lambda výrazy při programování Android aplikací tak často používají.
+
+### 6.7 Co si zapamatovat?
+
+| Zápis | Význam |
+|---|---|
+| `{ println("Ahoj") }` | Lambda bez uvedených parametrů |
+| `{ x -> println(x) }` | Lambda s jedním pojmenovaným parametrem |
+| `{ _, _ -> updatePrice() }` | Lambda se dvěma ignorovanými parametry |
+| `{ println(it) }` | Lambda využívající automatický název jediného parametru |
+
+**Shrnutí:**
+
+- Lambda je **krátká funkce bez názvu**.
+- Zapisujeme ji pomocí složených závorek `{ }`.
+- Šipka `->` odděluje parametry od příkazů.
+- Podtržítko `_` používáme pro parametry, které nepotřebujeme.
+- `it` je automatický název jediného parametru lambdy.
+- V Androidu lambdy často používáme jako reakci na uživatelské události (kliknutí, změna výběru apod.).
+
+Náš původní řádek:
+
+```kotlin
+binding.rgBikes.setOnCheckedChangeListener { _, _ -> updatePrice() }
+```
+
+tedy jednoduše znamená:
+
+**„Při každé změně vybraného kola znovu vypočítej výslednou cenu.“**
