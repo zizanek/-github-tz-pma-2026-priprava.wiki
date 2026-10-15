@@ -191,7 +191,7 @@ Nyní můžeme přejít do souboru `activity_summary.xml` a začít tvořit vzhl
 
 ## 4. Vzhled druhé obrazovky a použití ScrollView (`activity_summary.xml`)
 
-Na moderních telefonech se velmi často stává, že se veškerý obsah obrazovky (například dlouhá rekapitulace objednávky, dlouhý článek nebo obchodní podmínky) nevejde na displej. Pokud bychom použili pouze běžný `ConstraintLayout`, text by byl na konci displeje nekompromisně oříznut a uživatel by nikdy neviděl tlačítko umístěné dole.
+Na telefonech se velmi často stává, že se veškerý obsah obrazovky (například dlouhá rekapitulace objednávky, dlouhý článek nebo obchodní podmínky) nevejde na displej. Pokud bychom použili pouze běžný `ConstraintLayout`, text by byl na konci displeje nekompromisně oříznut a uživatel by nikdy neviděl tlačítko umístěné dole.
 
 Tento problém řeší komponenta **`ScrollView`**. Vytvoří na obrazovce "rolovací okno", které uživateli umožní posouvat obsah prstem nahoru a dolů.
 
@@ -308,3 +308,9 @@ Následující kód vložte do souboru **`activity_summary.xml`**:
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>
 ```
+
+> **Poznámka: K čemu slouží `android:fillViewport="true"`?**
+> Tento atribut říká komponentě `ScrollView`, aby její vnitřní obsah *"vyplnil minimálně celou viditelnou oblast displeje"*. 
+> 
+> * **Bez tohoto nastavení:** Pokud je na obrazovce málo textu, vnitřní `ConstraintLayout` se na výšku "scvrkne" jen na nezbytné minimum. Tlačítko zarovnané ke spodnímu okraji (`toBottomOf="parent"`) by pak nezůstalo na dně displeje, ale "viselo" by nehezky uprostřed obrazovky hned pod textem.
+> * **S tímto nastavením:** Vnitřní kontejner se vždy roztáhne minimálně přes celý displej. Tlačítko díky tomu zůstane bezpečně ukotvené úplně dole. Pokud je obsahu naopak moc, obrazovka se chová jako klasické rolovací plátno.
