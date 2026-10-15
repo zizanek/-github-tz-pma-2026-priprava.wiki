@@ -314,3 +314,99 @@ Následující kód vložte do souboru **`activity_summary.xml`**:
 > 
 > * **Bez tohoto nastavení:** Pokud je na obrazovce málo textu, vnitřní `ConstraintLayout` se na výšku "scvrkne" jen na nezbytné minimum. Tlačítko zarovnané ke spodnímu okraji (`toBottomOf="parent"`) by pak nezůstalo na dně displeje, ale "viselo" by nehezky uprostřed obrazovky hned pod textem.
 > * **S tímto nastavením:** Vnitřní kontejner se vždy roztáhne minimálně přes celý displej. Tlačítko díky tomu zůstane bezpečně ukotvené úplně dole. Pokud je obsahu naopak moc, obrazovka se chová jako klasické rolovací plátno.
+
+--- 
+
+## 5. Přijetí dat a zobrazení rekapitulace (`SummaryActivity.kt`)
+
+Když máme hotový vzhled, musíme druhé obrazovce vdechnout život. Úkolem souboru `SummaryActivity.kt` je zachytit data, která nám poslal `Intent` z první obrazovky, poskládat z nich srozumitelný text a vypsat ho do připravených textových polí.
+
+Zároveň zde využijeme moderní přístup **Edge-to-Edge**, který zajistí, že se náš rolovací obsah nebude schovávat pod horní systémovou lištu (s hodinami) nebo pod spodní ovládací tlačítka telefonu.
+
+```kotlin
+package com.example.myapp005objednavkav2 // Zkontrolujte si svůj název balíčku
+
+import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.example.myapp005objednavkav2.databinding.ActivitySummaryBinding
+
+
+class SummaryActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivitySummaryBinding
+
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // 1. Aktivace moderního roztažení aplikace přes celou obrazovku
+        //enableEdgeToEdge()
+
+        // Inicializace ViewBindingu
+        binding = ActivitySummaryBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+
+        // 2. Ochrana před překryvem systémovými lištami (využívá naše nové ID "main")
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            // Přidá vnitřní okraj (padding) odpovídající velikosti horní a spodní systémové lišty
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
+        // 3. Přijmutí dat z Intentu
+        val bikeName = intent.getStringExtra("EXTRA_BIKE_NAME") ?: "Neznámé kolo"
+        val totalPrice = intent.getStringExtra("EXTRA_TOTAL_PRICE") ?: "Celkem: 0 Kč"
+
+        val hasFork = intent.getBooleanExtra("EXTRA_HAS_FORK", false)
+        val hasSaddle = intent.getBooleanExtra("EXTRA_HAS_SADDLE", false)
+        val hasHandlebar = intent.getBooleanExtra("EXTRA_HAS_HANDLEBAR", false)
+
+        // 4. Sestavení textu pro příplatkovou výbavu
+        var extrasText = "Příplatková výbava:\n"
+        var hasAnyExtra = false
+
+        if (hasFork) {
+            extrasText += "- Lepší vidlice\n"
+            hasAnyExtra = true
+        }
+        if (hasSaddle) {
+            extrasText += "- Lepší sedlo\n"
+            hasAnyExtra = true
+        }
+        if (hasHandlebar) {
+            extrasText += "- Lepší řídítka\n"
+            hasAnyExtra = true
+        }
+
+        // Pokud uživatel nezaškrtl nic
+        if (!hasAnyExtra) {
+            extrasText += "- žádná"
+        }
+
+        // 5. Zobrazení dat v textových polích
+        binding.tvSelectedBike.text = "Vybrané kolo: $bikeName"
+        binding.tvExtras.text = extrasText
+        binding.tvFinalPrice.text = totalPrice
+
+        // 6. Tlačítko Zpět pro návrat na úpravu objednávky
+        binding.btnBack.setOnClickListener {
+            finish()
+        }
+
+
+    }
+}
+```
+### Co se v kódu děje:
+
+*   **Ochrana okrajů (Edge-to-Edge):** Funkce `enableEdgeToEdge()` roztáhne aplikaci přes celou plochu displeje. Následný blok kódu `ViewCompat.setOnApplyWindowInsetsListener` zjistí, jak vysoké jsou systémové lišty (baterie, signál, navigační tlačítka), a přidá našemu hlavnímu `ScrollView` (proto to ID `main`) přesně tak velký vnitřní okraj (`padding`), aby text nebyl těmito lištami překryt.
+*   **Rozbalení Intentu:** Metoda `intent.getStringExtra("KLÍČ")` vytáhne textová data. Operátor `?:` (tzv. Elvis operátor) určuje výchozí hodnotu pro případ, že by pod tímto klíčem žádná data nedorazila. Pro `CheckBoxy` používáme `getBooleanExtra()`.
+*   **Skládání textu (String manipulation):** Na základě proměnných typu `Boolean` (pravda/nepravda) programově rozhodneme, které řádky se přidají do finálního textu pro příplatkovou výbavu.
+*   **Ukončení aktivity:** Metoda `finish()` nedělá nic jiného, než že aktuální obrazovku "zavře". Android si pamatuje historii (tzv. Back Stack), takže nás automaticky vrátí zpět na předchozí `MainActivity` s nezměněným původním výběrem.
+
