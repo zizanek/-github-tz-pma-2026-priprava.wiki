@@ -3,7 +3,7 @@ Budeme pokračovat s objednávkou... ale víceméně začneme znovu....
 `MyApp005ObjednavkaV2`
 
 
-# Tvorba ConstraintLayoutu od nuly: Krok za krokem
+# Tvorba ConstraintLayoutu od nuly
 
 Při tvorbě moderního uživatelského rozhraní v Androidu je doporučeno využívat `ConstraintLayout`. Následující návod popisuje, jak krok za krokem vystavět obrazovku z prázdného rozvržení a jak správně definovat vazby (constraints) mezi jednotlivými prvky.
 
