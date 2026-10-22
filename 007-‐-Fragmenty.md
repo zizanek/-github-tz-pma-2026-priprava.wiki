@@ -113,9 +113,48 @@ Při práci s fragmenty využíváme tzv. **`FragmentManager`** (správce fragme
 
 Otevřete `MainActivity.kt` a upravte jej následovně:
 
-- kód bude doplněn po hodině
-
 ```kotlin
+package com.example.vaseslozka // Nezapomeňte zkontrolovat svůj název balíčku!
+
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+import com.example.vaseslozka.databinding.ActivityMainBinding
+
+class MainActivity : AppCompatActivity() {
+
+    // 1. Deklarace ViewBindingu
+    private lateinit var binding: ActivityMainBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        
+        // 2. Inicializace ViewBindingu
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        // (Volitelné) Zobrazení výchozího fragmentu po spuštění aplikace
+        // Pokud toto vynecháte, bude kontejner po zapnutí aplikace prázdný
+        if (savedInstanceState == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, FragmentA())
+                .commit()
+        }
+
+        // 3. Nastavení kliknutí na první tlačítko
+        binding.btnFragmentA.setOnClickListener {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, FragmentA()) // Vymění obsah kontejneru za FragmentA
+                .commit() // Potvrdí a provede změnu
+        }
+
+        // 4. Nastavení kliknutí na druhé tlačítko
+        binding.btnFragmentB.setOnClickListener {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, FragmentB()) // Vymění obsah kontejneru za FragmentB
+                .commit() // Potvrdí a provede změnu
+        }
+    }
+}
 ```
 
 ### Co se v kódu děje?
@@ -123,3 +162,4 @@ Otevřete `MainActivity.kt` a upravte jej následovně:
 Pokaždé, když chceme na obrazovce změnit fragment, musíme zahájit takzvanou **transakci** (`beginTransaction`). 
 1. Pomocí metody **`replace()`** řekneme: *"Vezmi prvek s ID `fragmentContainer` a nahraď všechno, co v něm aktuálně je, novou instancí `FragmentA()` (nebo `FragmentB()`)."*
 2. Transakce se neprovede hned. Aby se změny na obrazovce skutečně projevily, musíme to na konci potvrdit metodou **`commit()`**.
+
