@@ -2,7 +2,7 @@
 
 V této první verzi aplikace (`MyApp008aSharedPref`) si vytvoříme jednoduchý herní profil. Data uložíme tradiční, starší cestou pomocí **SharedPreferences**.
 
-Zároveň si ukážeme, proč se tento způsob nehodí pro ukládání velkého množství dat – úmyslně aplikaci "uspíme", abychom viděli, jak zablokování hlavního vlákna zasekne točící se načítací kolečko. O výsledku uživatele informujeme pomocí klasické bubliny **Toast**.
+Zároveň si ukážeme, proč se tento způsob nehodí pro ukládání velkého množství dat – úmyslně aplikaci "uspíme", abychom viděli, jak zablokování hlavního vlákna celou aplikaci zasekne a ta přestane reagovat na dotyk. O výsledku uživatele informujeme pomocí klasické bubliny **Toast**.
 
 ---
 
@@ -90,9 +90,6 @@ Vytvořte si Fragment (`SettingsFragment`) a jeho XML soubor upravte takto:
 
         <Button android:id="@+id/btnSave" android:layout_height="wrap_content" android:layout_width="match_parent" android:text="Uložit (Stará metoda)"/>
 
-        <!-- ProgressBar (kolečko) pro vizuální ukázku zamrznutí -->
-        <ProgressBar android:id="@+id/progressBar" android:layout_gravity="center" android:layout_height="wrap_content" android:layout_marginTop="32dp" android:layout_width="wrap_content"/>
-
     </LinearLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
@@ -150,7 +147,7 @@ class SettingsFragment : Fragment() {
 
             // --- SIMULACE PROBLÉMU: Zablokování UI ---
             // Uspíme hlavní vlákno na 3 vteřiny (jako bychom ukládali obrovská data).
-            // VŠIMNĚTE SI: Kolečko na obrazovce (ProgressBar) se úplně zasekne!
+            // VŠIMNĚTE SI: Tlačítko zůstane "zamáčknuté" a aplikace přestane reagovat na jakýkoliv dotyk!
             Thread.sleep(3000)
             
             // Zápis do SharedPreferences
@@ -175,7 +172,7 @@ class SettingsFragment : Fragment() {
 
 ### 🧪 Co si zkusit při spuštění aplikace?
 
-1. Spusťte aplikaci a všimněte si, že se kolečko dole plynule točí.
-2. Zadejte jméno a klikněte na "Uložit".
-3. **Kolečko zamrzne.** Aplikace přestane reagovat na dotyk, dokud neuplynou 3 sekundy. Přesně to se stane, když těžké operace neřešíte na pozadí!
+1. Spusťte aplikaci a zadejte jméno.
+2. Klikněte na tlačítko "Uložit".
+3. **Okamžitě zkuste kliknout na přepínač "Zapnout Hardcore režim".** Všimněte si, že aplikace je na 3 sekundy úplně "hluchá" a nereaguje. Až poté vyskočí Toast a zablokované kliknutí se opožděně provede. Přesně to se stane, když těžké operace neřešíte na pozadí!
 4. "Sestřelte" aplikaci v telefonu (vyhoďte ji z naposledy spuštěných), zapněte ji znovu a ověřte, že jméno zůstalo načtené.
