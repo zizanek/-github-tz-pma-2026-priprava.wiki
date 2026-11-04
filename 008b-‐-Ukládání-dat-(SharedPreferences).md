@@ -151,10 +151,10 @@ class SettingsFragment : Fragment() {
             editor.putBoolean("HARDCORE", currentHardcore)
 
             // --- SIMULACE PROBLÉMU: Zablokování UI ---
-            // Metoda commit() ukládá data na disk synchronně. Uložení dvou slov 
-            // by bylo bleskové. My zde ale uspáním vlákna simulujeme situaci, 
-            // jako by metoda commit() právě ukládala obrovský 10 MB soubor 
-            // nebo zápis probíhal na velmi pomalý disk starého telefonu.
+            // Metoda commit() ukládá data na disk synchronně. Uložení dvou slov
+            // by bylo bleskové. My zde ale uspáním vlákna simulujeme situaci,
+            // jako by metoda commit() právě ukládala 10 MB soubor
+            // nebo zápis probíhal na pomalé úložiště staršího telefonu.
             // VŠIMNĚTE SI: Tlačítko zůstane "zamáčknuté" a aplikace zamrzne!
             Thread.sleep(3000)
             editor.commit() // Skutečný synchronní zápis
