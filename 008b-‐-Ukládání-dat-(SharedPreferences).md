@@ -179,3 +179,18 @@ class SettingsFragment : Fragment() {
 2. Klikněte na tlačítko "Uložit".
 3. **Okamžitě zkuste kliknout na přepínač "Zapnout Hardcore režim".** Všimněte si, že aplikace je na 3 sekundy úplně "hluchá" a nereaguje. Až poté vyskočí Toast a zablokované kliknutí se opožděně provede. Přesně to se stane, když těžké operace neřešíte na pozadí!
 4. "Sestřelte" aplikaci v telefonu (vyhoďte ji z naposledy spuštěných), zapněte ji znovu a ověřte, že jméno zůstalo načtené.
+
+
+### Shrnutí: Proč se aplikace zasekla a co to znamená?
+
+V naší ukázce jsme použili metodu `commit()`, která data ukládá **synchronně**. To znamená, že aplikace se zastaví a natvrdo čeká na dokončení fyzického zápisu na disk, než spustí jakýkoliv další kód. 
+
+Když ukládáme jen dvě krátká slova, zápis trvá zlomek milisekundy a prošlo by to bez povšimnutí. My jsme ale pomocí příkazu `Thread.sleep(3000)` nasimulovali situaci, jako by metoda `commit()` právě zpracovávala:
+* Obrovské množství dat (např. 10 MB JSON soubor nebo obrázek).
+* Zápis na pomalejší úložiště staršího telefou.
+
+Výsledkem je, že se zablokuje **hlavní vlákno (UI thread)** – to jediné místo v telefonu, které se stará o překreslování displeje a snímání dotyků. Aplikace na několik vteřin úplně zamrzne, tlačítko zůstane viset v zamáčknutém stavu a uživatel si myslí, že aplikace spadla.
+
+*(Poznámka pro zvídavé: SharedPreferences sice nabízí i asynchronní metodu `apply()`, ta ale neřeší problém s blokováním vlákna při načítání dat a u větších dat může způsobit vynucené ukončení aplikace systémem).*
+
+**Závěr:** Dokázali jsme si, že náročnější práce s úložištěm (I/O operace) nepatří na hlavní vlákno. Jak to udělat správně, bezpečně a moderně, si ukážeme v Části B pomocí **Jetpack DataStore**!
