@@ -1,0 +1,1 @@
+008c ‐ Ukládání dat (Data Store)
