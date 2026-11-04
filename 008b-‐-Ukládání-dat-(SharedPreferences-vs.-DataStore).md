@@ -1,26 +1,71 @@
-# Úkol 008 (Část A): Ukládání pomocí SharedPreferences a zablokování aplikace
+# 🎮 Úkol 008 (Část A): Ukládání pomocí SharedPreferences a zablokování aplikace
 
-V této první verzi aplikace (`MyApp008aSharedPref`) si vytvoříme jednoduchý herní profil. Data uložíme tradiční, starší cestou pomocí **SharedPreferences**. 
+V této první verzi aplikace (`MyApp008aSharedPref`) si vytvoříme jednoduchý herní profil. Data uložíme tradiční, starší cestou pomocí **SharedPreferences**.
 
 Zároveň si ukážeme, proč se tento způsob nehodí pro ukládání velkého množství dat – úmyslně aplikaci "uspíme", abychom viděli, jak zablokování hlavního vlákna zasekne točící se načítací kolečko. O výsledku uživatele informujeme pomocí klasické bubliny **Toast**.
 
 ---
 
+## Krok 0: Příprava hlavní obálky (MainActivity)
+
+Při založení projektu vygeneruje Android Studio výchozí obrazovku s textem "Hello World". My tento text smažeme a vytvoříme místo něj prázdný prostor (kontejner), do kterého budeme vkládat naše Fragmenty.
+
+**1. Úprava `res/layout/activity_main.xml`:**
+Smažte původní kód a vložte tento jednoduchý `FrameLayout`:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/fragmentContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />
+```
+
+**2. Úprava `MainActivity.kt`:**
+V kódu zajistíme, aby se hned po spuštění vložil do prázdného kontejneru náš nový `SettingsFragment` (který vytvoříme v následujících krocích).
+
+```kotlin
+package com.example.myapp008asharedpref // Zkontrolujte svůj balíček!
+
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        // Pokud se aplikace zapíná poprvé, načteme SettingsFragment
+        if (savedInstanceState == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, SettingsFragment())
+                .commit()
+        }
+    }
+}
+```
+
+---
+
 ## Krok 1: Příprava ViewBindingu
+
 Otevřete soubor `build.gradle.kts (Module :app)` a do bloku `android { ... }` přidejte povolení pro ViewBinding:
+
 ```kotlin
 buildFeatures {
     viewBinding = true
 }
 ```
+
 *Nezapomeňte kliknout na **Sync Now** v pravém horním rohu.*
 
 ---
 
 ## Krok 2: Vytvoření XML Layoutu (`fragment_settings.xml`)
+
 Pro tuto obrazovku použijeme `CoordinatorLayout`. V této první verzi to ještě není nutné, ale připravíme si tak půdu pro druhou verzi aplikace, kde `CoordinatorLayout` zajistí správné zobrazení Snackbaru.
 
-Vytvořte si Fragment (např. `SettingsFragment`) a jeho XML soubor upravte takto:
+Vytvořte si Fragment (`SettingsFragment`) a jeho XML soubor upravte takto:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -56,6 +101,7 @@ Vytvořte si Fragment (např. `SettingsFragment`) a jeho XML soubor upravte takt
 ---
 
 ## Krok 3: Logika a uložení dat (`SettingsFragment.kt`)
+
 Nyní propojíme vzhled s kódem. Při otevírání Fragmentu data načteme. Po kliknutí na tlačítko "Uložit" nejprve uměle uspíme hlavní vlákno pomocí `Thread.sleep(3000)`, následně data uložíme přes `SharedPreferences` a zobrazíme uživateli `Toast`.
 
 ```kotlin
@@ -125,7 +171,10 @@ class SettingsFragment : Fragment() {
 }
 ```
 
-### Co si zkusit při spuštění aplikace?
+---
+
+### 🧪 Co si zkusit při spuštění aplikace?
+
 1. Spusťte aplikaci a všimněte si, že se kolečko dole plynule točí.
 2. Zadejte jméno a klikněte na "Uložit".
 3. **Kolečko zamrzne.** Aplikace přestane reagovat na dotyk, dokud neuplynou 3 sekundy. Přesně to se stane, když těžké operace neřešíte na pozadí!
