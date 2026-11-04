@@ -145,16 +145,19 @@ class SettingsFragment : Fragment() {
             val currentName = binding.etNickname.text.toString()
             val currentHardcore = binding.switchHardcoreMode.isChecked
 
-            // --- SIMULACE PROBLÉMU: Zablokování UI ---
-            // Uspíme hlavní vlákno na 3 vteřiny (jako bychom ukládali obrovská data).
-            // VŠIMNĚTE SI: Tlačítko zůstane "zamáčknuté" a aplikace přestane reagovat na jakýkoliv dotyk!
-            Thread.sleep(3000)
-            
-            // Zápis do SharedPreferences
+            // Příprava dat k zápisu
             val editor = sharedPref.edit()
             editor.putString("NICKNAME", currentName)
             editor.putBoolean("HARDCORE", currentHardcore)
-            editor.commit() // Používáme commit() pro okamžitý synchronní zápis
+
+            // --- SIMULACE PROBLÉMU: Zablokování UI ---
+            // Metoda commit() ukládá data na disk synchronně. Uložení dvou slov 
+            // by bylo bleskové. My zde ale uspáním vlákna simulujeme situaci, 
+            // jako by metoda commit() právě ukládala obrovský 10 MB soubor 
+            // nebo zápis probíhal na velmi pomalý disk starého telefonu.
+            // VŠIMNĚTE SI: Tlačítko zůstane "zamáčknuté" a aplikace zamrzne!
+            Thread.sleep(3000)
+            editor.commit() // Skutečný synchronní zápis
 
             // Zobrazení Toast notifikace (Jednoduchá bublina, na kterou nejde kliknout)
             Toast.makeText(requireContext(), "Uloženo starou cestou", Toast.LENGTH_SHORT).show()
