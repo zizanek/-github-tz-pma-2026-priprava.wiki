@@ -1,4 +1,4 @@
-# 🎮 Úkol 008 (Část A): Ukládání pomocí SharedPreferences a zablokování aplikace
+# Úkol 008 (Část A): Ukládání pomocí SharedPreferences a zablokování aplikace
 
 V této první verzi aplikace (`MyApp008aSharedPref`) si vytvoříme jednoduchý herní profil. Data uložíme tradiční, starší cestou pomocí **SharedPreferences**.
 
@@ -173,7 +173,7 @@ class SettingsFragment : Fragment() {
 
 ---
 
-### 🧪 Co si zkusit při spuštění aplikace?
+### Co si zkusit při spuštění aplikace?
 
 1. Spusťte aplikaci a zadejte jméno.
 2. Klikněte na tlačítko "Uložit".
