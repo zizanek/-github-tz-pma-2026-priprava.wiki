@@ -155,7 +155,9 @@ class SettingsFragment : Fragment() {
             // by bylo bleskové. My zde ale uspáním vlákna simulujeme situaci,
             // jako by metoda commit() právě ukládala 10 MB soubor
             // nebo zápis probíhal na pomalé úložiště staršího telefonu.
-            // VŠIMNĚTE SI: Tlačítko zůstane "zamáčknuté" a aplikace zamrzne!
+            // VŠIMNĚTE SI: Tlačítko sice vizuálně normálně "odcvakne" (díky
+            // samostatnému grafickému vláknu), ale aplikace jako taková zamrzne!
+            // Zkuste hned po kliknutí přepnout Switch - nepůjde to, aplikace je hluchá.
             Thread.sleep(3000)
             editor.commit() // Skutečný synchronní zápis
 
