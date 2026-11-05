@@ -70,7 +70,8 @@ class MainActivity : AppCompatActivity() {
 
 Vzhled je téměř identický, ale přidáváme zpět `ProgressBar`. Všimněte si parametru `android:visibility="invisible"` – kolečko je na začátku schované, ukážeme ho až z kódu po kliknutí na tlačítko.
 
-*(Pozn.: CoordinatorLayout je zde klíčový, právě díky němu nám na konci krásně ze spodní hrany vyjede Snackbar).*
+**Proč používáme CoordinatorLayout?**
+*Běžné layouty (jako LinearLayout nebo ConstraintLayout) jsou "hloupé" obálky – jen poskládají prvky na obrazovku. `CoordinatorLayout` je ale "chytrý" obal navržený přímo pro Material Design komponenty. Zajišťuje, aby se prvky na obrazovce navzájem nepletly a uměly spolu reagovat. Právě díky němu náš Snackbar na konci plynule vyjede ze spodní hrany (místo aby se tam jen trhaně objevil), nepřekryje nám navigační prvky a uživatel ho může prstem plynule odhodit do strany (tzv. swipe-to-dismiss).*
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
