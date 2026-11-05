@@ -115,6 +115,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -185,8 +186,8 @@ class SettingsFragment : Fragment() {
                 // E) Zobrazení Snackbaru s interaktivním tlačítkem
                 Snackbar.make(binding.root, "Uloženo moderní cestou", Snackbar.LENGTH_LONG)
                     .setAction("Zpět") {
-                        // Ukázka interakce - pokud uživatel klikne na "Zpět"
-                        binding.etNickname.setText("Vráceno zpět!")
+                        // Ukázka interakce - zde by se v reálu přepsala data, my si pro ukázku zobrazíme Toast
+                        Toast.makeText(requireContext(), "Akce vrácena zpět!", Toast.LENGTH_SHORT).show()
                     }
                     .show()
             }
